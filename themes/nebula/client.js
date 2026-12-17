@@ -16,8 +16,7 @@
       var s=document.createElement('div');s.className='nb-switch';
       s.innerHTML='<a class="on">Login</a><a>Register</a>';
       s.lastChild.addEventListener('click',function(){
-        if(window.NebulaRegisterUrl){location.href=window.NebulaRegisterUrl;return}
-        toast('Self-registration is not enabled on this panel. Ask the admin to create your account.');
+        location.href=window.NebulaRegisterUrl||'/auth/register';
       });
       h.parentNode.insertBefore(s,h);
     }catch(e){}

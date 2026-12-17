@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title><%= siteName %> - Create account</title>
+<link rel="icon" type="image/png" href="/favicons/favicon-32x32.png" sizes="32x32">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#040814;--line:rgba(120,150,255,.2);--text:#e8edff;--mute:#8b97c4;--a:#5b7cfa;--a2:#9b6bff}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:'Outfit',system-ui,sans-serif}
+body{min-height:100vh;background:
+ linear-gradient(180deg,rgba(4,8,20,.55),rgba(4,8,20,.92)),
+ url('/theme-assets/nebula/assets/bg.jpg') center/cover no-repeat fixed,
+ radial-gradient(900px 500px at 15% -10%,rgba(91,124,250,.28),transparent 60%),
+ radial-gradient(800px 500px at 95% 5%,rgba(155,107,255,.2),transparent 60%),var(--bg)}
+.shell{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}
+.brand{font-size:1.9rem;font-weight:700;letter-spacing:.04em;background:linear-gradient(90deg,#fff,#9db2ff 60%,#b79bff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px;text-align:center}
+.tabs{display:flex;gap:6px;padding:5px;background:rgba(5,10,26,.7);border:1px solid var(--line);border-radius:12px;margin-bottom:18px}
+.tabs a{padding:8px 22px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:600}
+.tabs a.on{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff}
+.card{width:100%;max-width:860px;display:grid;grid-template-columns:230px 1fr;gap:28px;align-items:center;padding:30px;background:rgba(14,22,48,.62);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(91,124,250,.2)}
+.mascot{text-align:center}.mascot img{width:170px;max-width:100%;filter:drop-shadow(0 10px 30px rgba(91,124,250,.55))}
+h1{margin:0 0 4px;font-size:1.3rem;font-weight:600}
+.sub{margin:0 0 18px;color:var(--mute);font-size:.92rem}
+.alert{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:#fecaca;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
+.f{margin-bottom:14px;min-width:0}
+input{width:100%;height:44px;padding:0 12px;background:rgba(5,10,26,.8);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:16px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(91,124,250,.28)}
+.hint{font-size:.76rem;color:var(--mute);margin-top:4px}
+button{width:100%;height:46px;margin-top:4px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;font:inherit;font-weight:600;letter-spacing:.05em;cursor:pointer;box-shadow:0 8px 26px -10px rgba(91,124,250,.8);transition:transform .15s,filter .2s}
+button:hover{transform:translateY(-1px);filter:brightness(1.1)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.foot{margin-top:16px;font-size:.78rem;color:var(--mute);text-align:center}
+.foot a,.login-link a{color:#a8b8ff}
+.login-link{margin-top:14px;text-align:center;font-size:.9rem;color:var(--mute)}
+@media(max-width:700px){.card{grid-template-columns:1fr;padding:22px;gap:10px}.mascot img{width:90px}.row{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="brand"><%= siteName %></div>
+  <nav class="tabs"><a href="/auth/login">Login</a><a class="on" href="/auth/register">Register</a></nav>
+  <section class="card">
+    <div class="mascot"><img src="/assets/svgs/pterodactyl.svg" alt=""></div>
+    <div>
+      <h1>Create your account</h1>
+      <p class="sub">Sign up to manage your Minecraft servers.</p>
+      <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+      <% if (!enabled) { %>
+        <div class="alert">Registration is closed. Please ask the admin to create an account for you.</div>
+      <% } %>
+      <form method="POST" action="/auth/register" autocomplete="on">
+        <input type="hidden" name="_token" value="<%= csrfToken %>">
+        <div class="row">
+          <div class="f"><label for="name_first">First name</label><input id="name_first" name="name_first" maxlength="64" value="<%= form.name_first || '' %>" placeholder="Steve"></div>
+          <div class="f"><label for="name_last">Last name</label><input id="name_last" name="name_last" maxlength="64" value="<%= form.name_last || '' %>" placeholder="Miner"></div>
+        </div>
+        <div class="f"><label for="username">Username</label><input id="username" name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9._\-]{3,32}" value="<%= form.username || '' %>" placeholder="steve_123" autocapitalize="none"><div class="hint">3-32 characters: letters, numbers, dot, underscore, hyphen.</div></div>
+        <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" required maxlength="191" value="<%= form.email || '' %>" placeholder="you@example.com"></div>
+        <div class="row">
+          <div class="f"><label for="password">Password</label><input id="password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Min 8 characters"></div>
+          <div class="f"><label for="password_confirmation">Confirm password</label><input id="password_confirmation" name="password_confirmation" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Repeat password"></div>
+        </div>
+        <button type="submit" <%= enabled ? '' : 'disabled' %>>Create account</button>
+      </form>
+      <div class="login-link">Already have an account? <a href="/auth/login">Login</a></div>
+    </div>
+  </section>
+  <div class="foot"><%= siteName %></div>
+</main>
+</body>
+</html>

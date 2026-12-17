@@ -160,6 +160,99 @@ router.post('/auth/setup', authLimiter, async (req: Request, res: Response) => {
     res.redirect('/');
 });
 
+async function isRegistrationEnabled(): Promise<boolean> {
+    const row = await db.queryOne<{ value: string }>(
+        "SELECT value FROM settings WHERE `key` = 'settings:app:registration'"
+    );
+    const val = String(row?.value ?? '1').trim().toLowerCase();
+    return !(val === '0' || val === 'false');
+}
+
+async function renderRegister(req: Request, res: Response, status: number, error: string, form: Record<string, string> = {}) {
+    const csrfToken = ensureCsrfCookie(req, res, true);
+    const siteSetting = await db.queryOne<{ value: string }>(
+        "SELECT value FROM settings WHERE `key` = 'settings:app:name'"
+    );
+    const enabled = await isRegistrationEnabled();
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.status(status).render('register', {
+        csrfToken,
+        siteName: siteSetting?.value || config.appName,
+        error,
+        form,
+        enabled,
+    });
+}
+
+router.get('/auth/register', async (req: Request, res: Response) => {
+    if (req.user) {
+        res.redirect('/');
+        return;
+    }
+    if ((await countUsers()) === 0) {
+        res.redirect('/auth/setup');
+        return;
+    }
+    await renderRegister(req, res, 200, '');
+});
+
+router.post('/auth/register', authLimiter, async (req: Request, res: Response) => {
+    if ((await countUsers()) === 0) {
+        res.redirect('/auth/setup');
+        return;
+    }
+    if (!(await isRegistrationEnabled())) {
+        await renderRegister(req, res, 403, 'Registration is currently closed.');
+        return;
+    }
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const username = String(req.body?.username || '').trim().toLowerCase();
+    const nameFirst = String(req.body?.name_first || '').trim().slice(0, 64) || username;
+    const nameLast = String(req.body?.name_last || '').trim().slice(0, 64) || 'User';
+    const password = String(req.body?.password || '');
+    const confirm = String(req.body?.password_confirmation || '');
+    const form = { email, username, name_first: nameFirst, name_last: nameLast };
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 191) {
+        await renderRegister(req, res, 422, 'Please enter a valid email address.', form);
+        return;
+    }
+    if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
+        await renderRegister(req, res, 422, 'Username must be 3-32 characters: letters, numbers, dots, underscores or hyphens.', form);
+        return;
+    }
+    if (password.length < 8 || password.length > 128) {
+        await renderRegister(req, res, 422, 'Password must be between 8 and 128 characters.', form);
+        return;
+    }
+    if (password !== confirm) {
+        await renderRegister(req, res, 422, 'Passwords do not match.', form);
+        return;
+    }
+    const taken = await db.queryOne('SELECT id FROM users WHERE LOWER(username) = ? OR LOWER(email) = ?', [username, email]);
+    if (taken) {
+        await renderRegister(req, res, 422, 'That username or email is already registered.', form);
+        return;
+    }
+
+    const hash = await bcrypt.hash(password, 12);
+    const inserted = await db.execute(
+        `INSERT INTO users (uuid, username, email, name_first, name_last, password, language, root_admin, gravatar)
+         VALUES (?, ?, ?, ?, ?, ?, 'en', 0, 1)`,
+        [crypto.randomUUID(), username, email, nameFirst, nameLast, hash]
+    );
+    const newUserId = Number(inserted.insertId);
+    await createSessionForUser(req, res, newUserId);
+    await logActivity({
+        event: 'auth:register',
+        ip: req.ip,
+        actorId: newUserId,
+        subjectType: 'user',
+        subjectId: newUserId,
+    });
+    res.redirect('/');
+});
+
 router.post('/auth/login', authLimiter, async (req: Request, res: Response) => {
     const identifier = String(req.body?.user || req.body?.username || req.body?.email || '').trim();
     const password = String(req.body?.password || '');
