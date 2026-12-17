@@ -12,7 +12,7 @@
       "version": "1.4.0-1.15.2",
       "author": "Nookure (Official Release)",
       "license": "MIT",
-      "summary": "Exact, unmodified official Nookure/NookTheme v1.4.0 (Pterodactyl 1.15.2) compiled React frontend — runs natively as-is on PteroJS.",
+      "summary": "Exact, unmodified official Nookure/NookTheme v1.4.0 (Pterodactyl 1.15.2) compiled React frontend \u2014 runs natively as-is on PteroJS.",
       "description": "Installs the genuine official compiled frontend assets from Nookure/NookTheme release theme-1.4.0-1.15.2 directly onto PteroJS without modifying any theme visuals or backend routes. Switch back to Default Pterodactyl anytime in one click.",
       "upstreamUrl": "https://github.com/Nookure/NookTheme",
       "compatibleVersion": "1.15.2",
@@ -52,6 +52,47 @@
       "entry": {
         "assetsManifest": "assets/manifest.json"
       }
+    },
+    {
+      "id": "pterox",
+      "type": "theme",
+      "mode": "frontend-bundle",
+      "name": "PteroX V2",
+      "version": "2.0.2",
+      "author": "PteroX",
+      "entry": {
+        "assetsManifest": "assets/manifest.json"
+      },
+      "summary": "PteroX V2 theme built on Pterodactyl 1.15.2 frontend.",
+      "description": "PteroX V2 theme built on Pterodactyl 1.15.2 frontend.",
+      "compatibleVersion": "1.15.2",
+      "basePath": "themes/pterox",
+      "files": [
+        "manifest.json",
+        "assets/118.eb51a127.js",
+        "assets/147.e3137dc2.js",
+        "assets/24.b6d60616.js",
+        "assets/337.6fdd5f98.js",
+        "assets/383.ce0e45ab.js",
+        "assets/405055dd680fa1dcdfa2.woff2",
+        "assets/451.e109638d.js",
+        "assets/478.285e5c3a.js",
+        "assets/568.4aaf1fd8.js",
+        "assets/799.c7489dd8.js",
+        "assets/921.dc967b20.js",
+        "assets/925.316ad063.js",
+        "assets/931.f55681b4.js",
+        "assets/987.f747724b.js",
+        "assets/auth.7141c5b5.js",
+        "assets/bundle.6f00d9d8.js",
+        "assets/dashboard.e6148947.js",
+        "assets/manifest.json",
+        "assets/server.8a392c51.js",
+        "assets/svgs/not_found.svg",
+        "assets/svgs/pterodactyl.svg",
+        "assets/svgs/server_error.svg",
+        "assets/svgs/server_installing.svg"
+      ]
     }
   ]
 }

@@ -1,0 +1,78 @@
+{
+  "118.eb51a127.js": {
+    "src": "/assets/118.eb51a127.js",
+    "integrity": "sha384-4Z8GvaY1DzatXfQmNE8MlOkmQLjF+aX6/loBS9FPsV4nbXhU6z2Gngv+SNlNvPNF"
+  },
+  "147.e3137dc2.js": {
+    "src": "/assets/147.e3137dc2.js",
+    "integrity": "sha384-e2oYtsouBxn+LB14ttrB0zixHj3G7X3D9BbxarzEMzZADgGGGdVwJGbGFvAEdPk4"
+  },
+  "24.b6d60616.js": {
+    "src": "/assets/24.b6d60616.js",
+    "integrity": "sha384-ZnLFnaM8N2sjXBd93+1sj5EslWHoPDACNBr3qsm9vdEjv/gk/bsMCXrYcLwzc1Uv"
+  },
+  "337.6fdd5f98.js": {
+    "src": "/assets/337.6fdd5f98.js",
+    "integrity": "sha384-E4uReIZY3ceMxACIRV/Bgyc1zplHN6WCmpv0iDduV2sGIQATpeOhvamELAtFpQ3r"
+  },
+  "383.ce0e45ab.js": {
+    "src": "/assets/383.ce0e45ab.js",
+    "integrity": "sha384-FSkcpeqLx5t8I71/ryaZVqRbsqH1xXCbLkEVaSiB+srZoEKVWQ/uz0kdAY1GEufm"
+  },
+  "451.e109638d.js": {
+    "src": "/assets/451.e109638d.js",
+    "integrity": "sha384-2FeypJPhSi7HPe3yVe/Sj0NcmdAuprVd36G4pFuebrh5H4EREms1xZ1sBX5eN3Tm"
+  },
+  "478.285e5c3a.js": {
+    "src": "/assets/478.285e5c3a.js",
+    "integrity": "sha384-Xr58QJdwWqotTrfjHv2y2C0pwkjWymQwGWYFGqushkFxvStO+XxTOnmRFK2WyNBN"
+  },
+  "568.4aaf1fd8.js": {
+    "src": "/assets/568.4aaf1fd8.js",
+    "integrity": "sha384-IneMST7QEK/3pyDFR26Vrhhq/SAUnb2jptYxtYWv4ZhjDlaGyolC15e3qlafzdte"
+  },
+  "799.c7489dd8.js": {
+    "src": "/assets/799.c7489dd8.js",
+    "integrity": "sha384-I73UXY7SwUQmkYfM+4ehO1l2WAp5XzMa8Webyp63NTbpuOkL8DMdwRU/kqjkQTBw"
+  },
+  "921.dc967b20.js": {
+    "src": "/assets/921.dc967b20.js",
+    "integrity": "sha384-DPrnreh+3OVwBd62U0CmmdRJMiI2y5vST1qOFRy9JeDdh9DazefinlcTss8XNDnX"
+  },
+  "925.316ad063.js": {
+    "src": "/assets/925.316ad063.js",
+    "integrity": "sha384-Dx+mHc7GYCfjEkvwiIAoJm2FzJFx/GNgASZGzE3lN9/K8nJxOdj2TQVmHae4UEro"
+  },
+  "931.f55681b4.js": {
+    "src": "/assets/931.f55681b4.js",
+    "integrity": "sha384-isLdtfGgrnewJJlBk17EDjszs1RcZxF0r+2iZ7vsQ/x7VVkX7f3TT6UvSW8BAujx"
+  },
+  "987.f747724b.js": {
+    "src": "/assets/987.f747724b.js",
+    "integrity": "sha384-GNRR+oh6wJkiY9wrI1ZnvvjCo1cSBVvAoDvTTYDx+DLTHg59uvZU/xd+erTqcwG4"
+  },
+  "auth.js": {
+    "src": "/assets/auth.7141c5b5.js",
+    "integrity": "sha384-1cxgw2UVIqU7gvAg6/M3/YyTBliMpBo5pgOI9RbBcZ7XQdrKH26td3HoXBUsgb/+"
+  },
+  "dashboard.js": {
+    "src": "/assets/dashboard.e6148947.js",
+    "integrity": "sha384-8sr2lNTPYpF0gkLBYjpWvVy6SeO9fsvBzaGh8h2qQKoNanxs3tFz1BU/vm7AwSbu"
+  },
+  "main.js": {
+    "src": "/assets/bundle.6f00d9d8.js",
+    "integrity": "sha384-DugneyO5c8hlwXxRF8xxlasOwbBtt0vENocUNVkAI2KIH6Uu3CvJcfT6Cwt1wnLU"
+  },
+  "main.woff2": {
+    "src": "/assets/405055dd680fa1dcdfa2.woff2",
+    "integrity": ""
+  },
+  "poppins-latin-400-normal.woff2": {
+    "src": "/assets/405055dd680fa1dcdfa2.woff2",
+    "integrity": ""
+  },
+  "server.js": {
+    "src": "/assets/server.8a392c51.js",
+    "integrity": "sha384-HAcwoFpfcp6MSSl6qAcR7bMABYVL3Jlv2q5+ul7oYS1uu/WiodgsxXBmqGnx0xdJ"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "pterox",
+  "type": "theme",
+  "mode": "frontend-bundle",
+  "name": "PteroX V2",
+  "version": "2.0.2",
+  "author": "PteroX",
+  "entry": {
+    "assetsManifest": "assets/manifest.json"
+  }
+}
