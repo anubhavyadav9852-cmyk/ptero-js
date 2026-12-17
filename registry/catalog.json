@@ -93,6 +93,36 @@
         "assets/svgs/server_error.svg",
         "assets/svgs/server_installing.svg"
       ]
+    },
+    {
+      "id": "nebula",
+      "type": "theme",
+      "mode": "overlay",
+      "name": "Nebula",
+      "version": "1.0.0",
+      "author": "MAYUKHHOST",
+      "summary": "Deep navy glass UI with glow cards and gradient buttons.",
+      "description": "Nebula restyles the client area and admin pages: glass cards, glowing server rows, gradient login, dark console and modals. Optional wallpaper via assets/bg.jpg.",
+      "license": "MIT",
+      "compatibleVersion": "1.15.2",
+      "basePath": "themes/nebula",
+      "files": [
+        "manifest.json",
+        "client.css",
+        "client.js",
+        "admin.css"
+      ],
+      "entry": {
+        "clientCss": "client.css",
+        "clientJs": "client.js",
+        "adminCss": "admin.css"
+      },
+      "palette": {
+        "canvas": "#040814",
+        "sidebar": "#070d1f",
+        "surface": "#0e1630",
+        "accent": "#5b7cfa"
+      }
     }
   ]
 }

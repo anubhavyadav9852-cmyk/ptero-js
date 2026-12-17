@@ -1,0 +1,27 @@
+/* Nebula theme - admin (AdminLTE) */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap');
+body,.wrapper,.content-wrapper,.right-side{font-family:'Outfit',system-ui,sans-serif!important;background:#040814!important;color:#e8edff!important}
+.content-wrapper{background:radial-gradient(800px 400px at 10% -10%,rgba(91,124,250,.18),transparent 60%),#040814!important}
+.main-header .logo,.main-header .navbar,.skin-blue .main-header .logo,.skin-blue .main-header .navbar{background:rgba(7,13,31,.9)!important;border-bottom:1px solid rgba(120,150,255,.16)!important;box-shadow:none!important}
+.main-sidebar,.left-side,.skin-blue .wrapper{background:#070d1f!important;border-right:1px solid rgba(120,150,255,.14)}
+.skin-blue .sidebar-menu>li>a{color:#8b97c4!important;border-left:3px solid transparent}
+.skin-blue .sidebar-menu>li:hover>a,.skin-blue .sidebar-menu>li.active>a{background:rgba(91,124,250,.15)!important;color:#fff!important;border-left-color:#5b7cfa}
+.skin-blue .sidebar-menu>li.header{background:transparent!important;color:#5d6a9a!important}
+.box,.small-box,.info-box,.modal-content,.nav-tabs-custom{background:rgba(14,22,48,.7)!important;border:1px solid rgba(120,150,255,.16)!important;border-top:1px solid rgba(120,150,255,.16)!important;border-radius:14px!important;box-shadow:0 6px 28px -14px rgba(0,0,0,.7)!important;color:#e8edff!important}
+.box-header,.box-footer,.box-header.with-border{background:transparent!important;border-color:rgba(120,150,255,.14)!important;color:#e8edff!important}
+.box-title,h1,h2,h3,h4,.content-header>h1{color:#fff!important;font-weight:600}
+.small-box>.inner h3,.small-box p{color:#fff!important}
+.small-box.bg-aqua,.bg-aqua{background:linear-gradient(135deg,#3b5bdb,#5b7cfa)!important}
+.small-box.bg-green,.bg-green{background:linear-gradient(135deg,#059669,#34d399)!important}
+.small-box.bg-yellow,.bg-yellow{background:linear-gradient(135deg,#d97706,#fbbf24)!important}
+.small-box.bg-red,.bg-red{background:linear-gradient(135deg,#be123c,#f87171)!important}
+.small-box>.small-box-footer{background:rgba(0,0,0,.25)!important}
+.table,.table>thead>tr>th,.table>tbody>tr>td{border-color:rgba(120,150,255,.12)!important;color:#dbe3ff}
+.table-hover>tbody>tr:hover{background:rgba(91,124,250,.1)!important}
+.form-control,select,textarea,input[type=text],input[type=password],input[type=email],input[type=number]{background:rgba(5,10,26,.8)!important;border:1px solid rgba(120,150,255,.2)!important;color:#e8edff!important;border-radius:10px!important}
+.form-control:focus{border-color:#5b7cfa!important;box-shadow:0 0 0 3px rgba(91,124,250,.28)!important}
+.btn{border-radius:10px!important;border:0!important;font-weight:600}
+.btn-primary,.btn-success,.btn-info{background:linear-gradient(135deg,#5b7cfa,#9b6bff)!important;color:#fff!important}
+.btn-danger{background:linear-gradient(135deg,#ef4444,#be123c)!important}
+a{color:#a8b8ff}.content-header .breadcrumb a{color:#a8b8ff}
+.main-footer{background:#070d1f!important;border-top:1px solid rgba(120,150,255,.14)!important;color:#8b97c4!important}

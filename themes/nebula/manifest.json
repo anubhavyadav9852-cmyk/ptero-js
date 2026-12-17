@@ -1,0 +1,11 @@
+{
+  "id": "nebula",
+  "type": "theme",
+  "mode": "overlay",
+  "name": "Nebula",
+  "version": "1.0.0",
+  "author": "MAYUKHHOST",
+  "license": "MIT",
+  "compatibleVersion": "1.15.2",
+  "entry": { "clientCss": "client.css", "clientJs": "client.js", "adminCss": "admin.css" }
+}
