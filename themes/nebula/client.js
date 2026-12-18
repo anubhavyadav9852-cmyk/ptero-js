@@ -68,16 +68,25 @@
   function open(){build();root.hidden=false;document.body.style.overflow='hidden';search();loadInstalled()}
   function close(){root.hidden=true;document.body.style.overflow=''}
   function loadInstalled(){return api('/plugins?dir='+(/fabric|forge/.test(state.loader)?'mods':'plugins')).then(function(j){state.installed={};(j.data||[]).forEach(function(f){state.installed[f.name.toLowerCase()]=1})}).catch(function(){})}
-  function search(){
-    body().innerHTML='<div class="nbp-msg">Loading…</div>';foot('');
+  function card(h){
+    var ic=h.icon_url?'<img src="'+esc(h.icon_url)+'" alt="" loading="lazy">':'<span class="nbp-ph">'+esc(h.title.charAt(0).toUpperCase())+'</span>';
+    return '<div class="nbp-card"><div class="nbp-ic">'+ic+'</div><div class="nbp-tx"><b>'+esc(h.title)+'</b><small>by '+esc(h.author)+' · '+Number(h.downloads).toLocaleString()+' downloads</small><p>'+esc(h.description)+'</p></div><button class="nbp-go" data-id="'+esc(h.id)+'">Install</button></div>'}
+  function bindInstall(scope){scope.querySelectorAll('.nbp-go:not([data-b])').forEach(function(b){b.dataset.b='1';b.addEventListener('click',function(){install(b)})})}
+  function search(append){
+    if(!append){state.offset=0;body().innerHTML='<div class="nbp-msg">Loading…</div>';foot('')}
     var qs='?q='+encodeURIComponent(state.q)+'&loader='+state.loader+'&version='+encodeURIComponent(state.version)+'&offset='+state.offset;
     api('/plugins/search'+qs).then(function(j){
-      if(!j.hits.length){body().innerHTML='<div class="nbp-msg">No plugins found.</div>';return}
-      body().innerHTML=j.hits.map(function(h){
-        var ic=h.icon_url?'<img src="'+esc(h.icon_url)+'" alt="" loading="lazy">':'<span class="nbp-ph">'+esc(h.title.charAt(0).toUpperCase())+'</span>';
-        return '<div class="nbp-card"><div class="nbp-ic">'+ic+'</div><div class="nbp-tx"><b>'+esc(h.title)+'</b><small>by '+esc(h.author)+' · '+Number(h.downloads).toLocaleString()+' downloads</small><p>'+esc(h.description)+'</p></div><button class="nbp-go" data-id="'+esc(h.id)+'">Install</button></div>'}).join('');
-      body().querySelectorAll('.nbp-go').forEach(function(b){b.addEventListener('click',function(){install(b)})});
-    }).catch(function(e){body().innerHTML='<div class="nbp-msg bad">'+esc(e.message)+'</div>'});
+      var old=body().querySelector('.nbp-more');if(old)old.remove();
+      if(!append){body().innerHTML=''}
+      if(!j.hits.length&&!append){body().innerHTML='<div class="nbp-msg">No plugins found.</div>';return}
+      body().insertAdjacentHTML('beforeend',j.hits.map(card).join(''));
+      bindInstall(body());
+      state.offset+=j.hits.length;
+      if(state.offset<j.total&&j.hits.length){
+        var m=document.createElement('button');m.className='nbp-more';m.textContent='Load more ('+state.offset+' of '+Number(j.total).toLocaleString()+')';
+        m.addEventListener('click',function(){m.disabled=true;m.textContent='Loading…';search(true)});body().appendChild(m);
+      }else{foot('Showing all '+Number(j.total).toLocaleString()+' plugins.')}
+    }).catch(function(e){var o=body().querySelector('.nbp-more');if(o){o.disabled=false;o.textContent='Retry'}else body().innerHTML='<div class="nbp-msg bad">'+esc(e.message)+'</div>'});
   }
   function install(b){
     b.disabled=true;b.textContent='Installing…';

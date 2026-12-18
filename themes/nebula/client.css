@@ -105,3 +105,5 @@ form[class*="LoginContainer"] [class*="LoginFormContainer___StyledDiv-"]{border:
 .nbp-msg{padding:30px;text-align:center;color:var(--nb-mute)}.nbp-msg.bad,.nbp-foot.bad{color:#fca5a5}
 .nbp-foot{padding:10px 18px;border-top:1px solid var(--nb-line);min-height:40px;color:#86efac;font-size:.9rem}
 @media(max-width:560px){.nbp-card{flex-wrap:wrap}.nbp-go,.nbp-del{width:100%}}
+
+.nbp-more{padding:12px;border:1px solid var(--nb-line2);border-radius:12px;background:rgba(91,124,250,.12);color:#fff;font-weight:600;cursor:pointer}.nbp-more:disabled{opacity:.6}
