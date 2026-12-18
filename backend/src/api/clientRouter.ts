@@ -19,6 +19,7 @@ import { formatApiError, getRequestHost, isHttpsRequest, requireAuth, requireSer
 import { processManager } from '../processes/ServerProcessManager';
 import { executeSchedule } from '../scheduler/schedulerEngine';
 import { logActivity } from '../services/activityService';
+import { ALLOWED_LOADERS, resolvePluginFile, searchPlugins } from '../services/pluginService';
 import { playitManager, PlayitServerTarget } from '../services/playitManager';
 import { getNextCronDate, validateCron } from '../utils/cron';
 import { validateEggVariableValue } from '../utils/startup';
@@ -768,6 +769,72 @@ router.post('/servers/:server/files/pull', requireServerAccess('file.create'), a
         res.status(204).end();
     } catch (err) {
         handleFileError(res, err);
+    }
+});
+
+// =========================================================================
+// Plugin installer (Modrinth)
+// =========================================================================
+
+function pickLoader(v: unknown): string {
+    const l = String(v || 'paper').toLowerCase();
+    return (ALLOWED_LOADERS as readonly string[]).includes(l) ? l : 'paper';
+}
+function cleanVersion(v: unknown): string {
+    const s = String(v || '').trim();
+    return /^[0-9][0-9A-Za-z.\-]{0,20}$/.test(s) ? s : '';
+}
+
+router.get('/servers/:server/plugins/search', requireServerAccess('file.read'), async (req: Request, res: Response) => {
+    try {
+        const out = await searchPlugins(
+            String(req.query.q || '').slice(0, 80),
+            pickLoader(req.query.loader),
+            cleanVersion(req.query.version),
+            Number(req.query.offset || 0)
+        );
+        res.json(out);
+    } catch (err) {
+        res.status(502).json(formatApiError(502, 'PluginSearchException', (err as Error).message));
+    }
+});
+
+router.get('/servers/:server/plugins', requireServerAccess('file.read'), async (req: Request, res: Response) => {
+    try {
+        const dir = req.query.dir === 'mods' ? '/mods' : '/plugins';
+        let entries: any[] = [];
+        try {
+            entries = await fileManager.listDirectoryAsync(req.server!.uuid, dir);
+        } catch {
+            entries = [];
+        }
+        res.json({
+            directory: dir,
+            data: entries.filter((e) => e.is_file && /\.jar(\.disabled)?$/i.test(e.name)).map((e) => ({ name: e.name, size: e.size, modified_at: e.modified_at })),
+        });
+    } catch (err) {
+        handleFileError(res, err);
+    }
+});
+
+router.post('/servers/:server/plugins/install', requireServerAccess('file.create'), async (req: Request, res: Response) => {
+    try {
+        const loader = pickLoader(req.body?.loader);
+        const file = await resolvePluginFile(String(req.body?.project_id || ''), loader, cleanVersion(req.body?.version));
+        const dir = ['fabric', 'forge', 'neoforge', 'quilt'].includes(loader) ? '/mods' : '/plugins';
+        await fileManager.pullRemoteFile(req.server!.uuid, dir, file.url, file.filename);
+        processManager.invalidateDiskCache(req.server!.uuid);
+        await logActivity({
+            event: 'server:plugin.install',
+            ip: req.ip,
+            actorId: req.user!.id,
+            subjectType: 'server',
+            subjectId: req.server!.id,
+            properties: { file: file.filename },
+        });
+        res.json({ installed: file.filename, version: file.version, directory: dir, restart_required: true });
+    } catch (err) {
+        res.status(400).json(formatApiError(400, 'PluginInstallException', (err as Error).message));
     }
 });
 
