@@ -103,7 +103,7 @@
       var nav=document.querySelector('[class*="SubNavigation"] a[href^="/server/"]');
       if(nav&&nav.parentNode){
         var a=document.createElement('a');a.className=nav.className.replace(/\bactive\b/,'').trim()+' nbp-nav';a.href='#plugins';a.textContent='Plugins';
-        a.addEventListener('click',function(e){e.preventDefault();open()});nav.parentNode.appendChild(a);
+        a.addEventListener('click',function(e){e.preventDefault();open()});var fl=document.querySelector('[class*="SubNavigation"] a[href$="/files"]');if(fl&&fl.parentNode){fl.parentNode.insertBefore(a,fl.nextSibling)}else{nav.parentNode.appendChild(a)}
       }else{
         var f=document.createElement('button');f.className='nbp-fab';f.textContent='Plugins';f.addEventListener('click',open);document.body.appendChild(f);
       }
