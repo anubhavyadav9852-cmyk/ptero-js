@@ -123,6 +123,30 @@
         "surface": "#0e1630",
         "accent": "#5b7cfa"
       }
+    },
+    {
+      "id": "navyseals",
+      "type": "theme",
+      "mode": "overlay",
+      "name": "Navy Seals",
+      "version": "1.0.0",
+      "author": "an.average.being (Slice.WTF)",
+      "summary": "Navy blue dark theme.",
+      "compatibleVersion": "1.15.2",
+      "basePath": "themes/navyseals",
+      "files": [
+        "manifest.json",
+        "client.css"
+      ],
+      "entry": {
+        "clientCss": "client.css"
+      },
+      "palette": {
+        "canvas": "#0a1224",
+        "sidebar": "#0d1830",
+        "surface": "#13203d",
+        "accent": "#3b82f6"
+      }
     }
   ]
 }
