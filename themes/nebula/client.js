@@ -104,17 +104,27 @@
         api('/files/delete',{method:'POST',body:{root:b.dataset.d,files:[b.dataset.n]}}).then(function(){installed();foot('Deleted '+b.dataset.n+'. Restart the server to apply.')}).catch(function(e){foot(e.message,true)})})});
     }).catch(function(e){body().innerHTML='<div class="nbp-msg bad">'+esc(e.message)+'</div>'});
   }
+  function navAnchor(){return document.querySelector('a[href$="/files"]')||document.querySelector('a[href*="/files"]')}
   function inject(){
     try{
-      var id=serverId();var old=document.querySelector('.nbp-nav,.nbp-fab');
-      if(!id){if(old)old.remove();return}
-      if(old)return;
-      var nav=document.querySelector('[class*="SubNavigation"] a[href^="/server/"]');
-      if(nav&&nav.parentNode){
-        var a=document.createElement('a');a.className=nav.className.replace(/\bactive\b/,'').trim()+' nbp-nav';a.href='#plugins';a.textContent='Plugins';
-        a.addEventListener('click',function(e){e.preventDefault();open()});var fl=document.querySelector('[class*="SubNavigation"] a[href$="/files"]');if(fl&&fl.parentNode){fl.parentNode.insertBefore(a,fl.nextSibling)}else{nav.parentNode.appendChild(a)}
+      var id=serverId();
+      var have=document.querySelector('.nbx-nav,.nbx-fab');
+      if(!id){document.querySelectorAll('.nbx-nav,.nbx-fab').forEach(function(n){n.remove()});return}
+      if(have)return;
+      var items=[['Plugins',function(){open()}],['Assistant',function(){window.nbOpenAssistant&&window.nbOpenAssistant()}],['Players',function(){window.nbOpenPlayers&&window.nbOpenPlayers()}],['Version',function(){window.nbOpenVersion&&window.nbOpenVersion()}]];
+      var an=navAnchor();
+      if(an&&an.parentNode){
+        var cur=an;
+        items.forEach(function(it){
+          var a=document.createElement('a');a.className=an.className.replace(/\bactive\b/,'').trim()+' nbx-nav';a.href='#'+it[0].toLowerCase();a.textContent=it[0];
+          a.addEventListener('click',function(e){e.preventDefault();it[1]()});cur.parentNode.insertBefore(a,cur.nextSibling);cur=a;
+        });
       }else{
-        var f=document.createElement('button');f.className='nbp-fab';f.textContent='Plugins';f.addEventListener('click',open);document.body.appendChild(f);
+        items.forEach(function(it,i){
+          var f=document.createElement('button');f.className='nbx-fab';f.textContent=it[0];
+          f.style.bottom='calc(max(16px,env(safe-area-inset-bottom)) + '+(i*56)+'px)';
+          f.addEventListener('click',it[1]);document.body.appendChild(f);
+        });
       }
     }catch(e){}
   }
@@ -171,7 +181,7 @@
     fetch(p.webhookUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'Panel Assistant',content:'✅ Test message from the panel'})})
       .then(function(r){foot(r.ok?'Test message भेज दिया। Discord चेक करो।':'Discord ने मना किया। URL जाँचो।',!r.ok)}).catch(function(){foot('Test नहीं हो पाया। Discord पर browser से request रुक सकती है, Save करके server start करके देखो।',true)});
   }
-  function inject(){
+  function inject(){return;
     try{
       if(!serverId()){var o=document.querySelector('.nba-nav');if(o)o.remove();return}
       if(document.querySelector('.nba-nav'))return;
@@ -181,6 +191,7 @@
       a.addEventListener('click',function(e){e.preventDefault();open()});pl.parentNode.insertBefore(a,pl.nextSibling);
     }catch(e){}
   }
+  window.nbOpenAssistant=open;
   new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});inject();
 })();
 
@@ -258,7 +269,7 @@
     }).catch(function(e){body.innerHTML='<div class="nbp-msg bad">'+esc(e.message)+'</div>'});
   }
 
-  function inject(){
+  function inject(){return;
     try{
       if(!serverId()){document.querySelectorAll('.nbm-nav').forEach(function(n){n.remove()});return}
       if(document.querySelector('.nbm-nav'))return;
@@ -269,6 +280,7 @@
       });
     }catch(e){}
   }
+  window.nbOpenPlayers=openPlayers;window.nbOpenVersion=openVersion;
   new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});inject();
 })();
 

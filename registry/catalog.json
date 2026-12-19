@@ -99,7 +99,7 @@
       "type": "theme",
       "mode": "overlay",
       "name": "Nebula",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "author": "MAYUKHHOST",
       "summary": "Deep navy glass UI with glow cards and gradient buttons.",
       "description": "Nebula restyles the client area and admin pages: glass cards, glowing server rows, gradient login, dark console and modals. Optional wallpaper via assets/bg.jpg.",
