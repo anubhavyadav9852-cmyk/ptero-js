@@ -19,6 +19,7 @@ import { formatApiError, getRequestHost, isHttpsRequest, requireAuth, requireSer
 import { processManager } from '../processes/ServerProcessManager';
 import { executeSchedule } from '../scheduler/schedulerEngine';
 import { logActivity } from '../services/activityService';
+import { getAssistant, notifyPower, saveAssistant, AssistantEvent } from '../services/discordAssistant';
 import { ALLOWED_LOADERS, resolvePluginFile, searchPlugins } from '../services/pluginService';
 import { playitManager, PlayitServerTarget } from '../services/playitManager';
 import { getNextCronDate, validateCron } from '../utils/cron';
@@ -556,6 +557,7 @@ router.post('/servers/:server/power', requireServerAccess(), async (req: Request
     }
     try {
         await processManager.handlePowerAction(server.id, signal);
+        notifyPower(server.uuid, server.name, signal as AssistantEvent);
         await logActivity({
             event: `server:power.${signal}`,
             ip: req.ip,
@@ -835,6 +837,22 @@ router.post('/servers/:server/plugins/install', requireServerAccess('file.create
         res.json({ installed: file.filename, version: file.version, directory: dir, restart_required: true });
     } catch (err) {
         res.status(400).json(formatApiError(400, 'PluginInstallException', (err as Error).message));
+    }
+});
+
+// =========================================================================
+// Discord assistant (webhook notifications)
+// =========================================================================
+
+router.get('/servers/:server/assistant', requireServerAccess('file.read'), (req: Request, res: Response) => {
+    res.json(getAssistant(req.server!.uuid));
+});
+
+router.put('/servers/:server/assistant', requireServerAccess('settings.rename'), (req: Request, res: Response) => {
+    try {
+        res.json(saveAssistant(req.server!.uuid, req.body || {}));
+    } catch (err) {
+        res.status(422).json(formatApiError(422, 'ValidationException', (err as Error).message));
     }
 });
 
