@@ -120,3 +120,66 @@
   }
   new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});inject();
 })();
+
+/* ---------- Discord assistant (webhook notifications) ---------- */
+(function(){
+  function serverId(){var m=location.pathname.match(/^\/server\/([^\/]+)/);return m?m[1]:null}
+  function cookie(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):''}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function api(method,body){
+    var o={method:method,credentials:'same-origin',headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest','X-XSRF-TOKEN':cookie('XSRF-TOKEN')}};
+    if(body){o.body=JSON.stringify(body);o.headers['Content-Type']='application/json'}
+    return fetch('/api/client/servers/'+serverId()+'/assistant',o).then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+      if(!r.ok){throw new Error((j.errors&&j.errors[0]&&j.errors[0].detail)||'Request failed ('+r.status+')')}return j})})
+  }
+  var back;
+  function build(){
+    if(back)return;
+    back=document.createElement('div');back.className='nbp-back';back.hidden=true;
+    back.innerHTML='<div class="nbp-modal nbp-small" role="dialog" aria-label="Discord assistant">'+
+      '<div class="nbp-head"><h2>Discord Assistant</h2><button class="nbp-x" aria-label="Close">&times;</button></div>'+
+      '<div class="nbp-form">'+
+      '<p class="nbp-hint">सर्वर के status बदलने पर Discord channel में अपने आप message जाएगा। Discord में channel → Edit Channel → Integrations → Webhooks → New Webhook → Copy Webhook URL, फिर यहाँ paste करो।</p>'+
+      '<label>Webhook URL</label><input class="nbp-wh" placeholder="https://discord.com/api/webhooks/...">'+
+      '<label class="nbp-chk"><input type="checkbox" class="nbp-en"> Notifications चालू करो</label>'+
+      '<label>कौन से events</label><div class="nbp-evs">'+
+      ['start','stop','restart','kill'].map(function(e){return '<label class="nbp-chk"><input type="checkbox" value="'+e+'"> '+e+'</label>'}).join('')+
+      '</div><button class="nbp-save">Save</button><button class="nbp-test">Send test message</button></div>'+
+      '<div class="nbp-foot"></div></div>';
+    document.body.appendChild(back);
+    back.addEventListener('click',function(e){if(e.target===back||e.target.className==='nbp-x')close()});
+    back.querySelector('.nbp-save').addEventListener('click',save);
+    back.querySelector('.nbp-test').addEventListener('click',test);
+  }
+  function foot(t,bad){var f=back.querySelector('.nbp-foot');f.textContent=t||'';f.className='nbp-foot'+(bad?' bad':'')}
+  function close(){back.hidden=true;document.body.style.overflow=''}
+  function open(){
+    build();back.hidden=false;document.body.style.overflow='hidden';foot('');
+    api('GET').then(function(c){
+      back.querySelector('.nbp-wh').value=c.webhookUrl||'';
+      back.querySelector('.nbp-en').checked=!!c.enabled;
+      back.querySelectorAll('.nbp-evs input').forEach(function(i){i.checked=c.events.indexOf(i.value)>=0});
+    }).catch(function(e){foot(e.message,true)});
+  }
+  function payload(){
+    return {webhookUrl:back.querySelector('.nbp-wh').value.trim(),enabled:back.querySelector('.nbp-en').checked,
+      events:Array.prototype.map.call(back.querySelectorAll('.nbp-evs input:checked'),function(i){return i.value})};
+  }
+  function save(){api('PUT',payload()).then(function(){foot('Saved ✓')}).catch(function(e){foot(e.message,true)})}
+  function test(){
+    var p=payload();if(!p.webhookUrl){foot('पहले Webhook URL डालो।',true);return}
+    fetch(p.webhookUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'Panel Assistant',content:'✅ Test message from the panel'})})
+      .then(function(r){foot(r.ok?'Test message भेज दिया। Discord चेक करो।':'Discord ने मना किया। URL जाँचो।',!r.ok)}).catch(function(){foot('Test नहीं हो पाया। Discord पर browser से request रुक सकती है, Save करके server start करके देखो।',true)});
+  }
+  function inject(){
+    try{
+      if(!serverId()){var o=document.querySelector('.nba-nav');if(o)o.remove();return}
+      if(document.querySelector('.nba-nav'))return;
+      var pl=document.querySelector('.nbp-nav');
+      if(!pl)return;
+      var a=document.createElement('a');a.className=pl.className+' nba-nav';a.href='#assistant';a.textContent='Assistant';
+      a.addEventListener('click',function(e){e.preventDefault();open()});pl.parentNode.insertBefore(a,pl.nextSibling);
+    }catch(e){}
+  }
+  new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});inject();
+})();

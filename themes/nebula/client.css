@@ -107,3 +107,12 @@ form[class*="LoginContainer"] [class*="LoginFormContainer___StyledDiv-"]{border:
 @media(max-width:560px){.nbp-card{flex-wrap:wrap}.nbp-go,.nbp-del{width:100%}}
 
 .nbp-more{padding:12px;border:1px solid var(--nb-line2);border-radius:12px;background:rgba(91,124,250,.12);color:#fff;font-weight:600;cursor:pointer}.nbp-more:disabled{opacity:.6}
+.nbp-small{max-width:520px}
+.nbp-form{padding:16px 18px;display:grid;gap:10px;overflow:auto}
+.nbp-hint{margin:0;color:var(--nb-mute);font-size:.9rem;line-height:1.5}
+.nbp-form label{font-size:.8rem;letter-spacing:.05em;color:var(--nb-mute)}
+.nbp-form input[type=text],.nbp-wh{width:100%;padding:11px 12px;background:rgba(5,10,26,.8);border:1px solid var(--nb-line);border-radius:10px;color:var(--nb-text)}
+.nbp-chk{display:flex;align-items:center;gap:8px;color:var(--nb-text)!important;letter-spacing:0!important;font-size:.95rem!important}
+.nbp-evs{display:flex;gap:14px;flex-wrap:wrap}
+.nbp-save,.nbp-test{padding:11px;border:0;border-radius:10px;color:#fff;font-weight:600;cursor:pointer;background:linear-gradient(135deg,var(--nb-accent),var(--nb-accent2))}
+.nbp-test{background:rgba(91,124,250,.18);border:1px solid var(--nb-line2)}
