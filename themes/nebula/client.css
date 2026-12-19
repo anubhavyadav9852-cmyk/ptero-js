@@ -116,3 +116,22 @@ form[class*="LoginContainer"] [class*="LoginFormContainer___StyledDiv-"]{border:
 .nbp-evs{display:flex;gap:14px;flex-wrap:wrap}
 .nbp-save,.nbp-test{padding:11px;border:0;border-radius:10px;color:#fff;font-weight:600;cursor:pointer;background:linear-gradient(135deg,var(--nb-accent),var(--nb-accent2))}
 .nbp-test{background:rgba(91,124,250,.18);border:1px solid var(--nb-line2)}
+
+/* players + version modals */
+.nbm-row{display:flex;gap:8px;flex-wrap:wrap}.nbm-row .nbm-name{flex:1 1 150px;padding:11px 12px;background:rgba(5,10,26,.8);border:1px solid var(--nb-line);border-radius:10px;color:var(--nb-text)}
+.nbm-row select,.nbm-ver,.nbm-jar{width:100%;padding:11px 12px;background:rgba(5,10,26,.8);border:1px solid var(--nb-line);border-radius:10px;color:var(--nb-text)}
+.nbm-add,.nbm-go{padding:11px 16px;border:0;border-radius:10px;color:#fff;font-weight:600;cursor:pointer;background:linear-gradient(135deg,var(--nb-accent),var(--nb-accent2))}
+.nbm-go:disabled,.nbm-add:disabled{opacity:.6}
+.nbm-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(14,22,48,.8);border:1px solid var(--nb-line);border-radius:10px}
+.nbm-del{padding:7px 12px;border:0;border-radius:8px;color:#fff;background:linear-gradient(135deg,#ef4444,#be123c);cursor:pointer;font-weight:600}
+/* scroll reveal: login = scroll unrolls open; dashboard = curtain opens after login */
+.nb-scroll{position:fixed;inset:0;z-index:99999;pointer-events:none;background:#040814;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.nb-scroll .nb-roll{position:absolute;left:0;right:0;height:50%;background:linear-gradient(#e9e2cf,#d9ceb0);transition:transform .9s cubic-bezier(.7,0,.2,1)}
+.nb-scroll .nb-roll.top{top:0;transform-origin:top;border-bottom:6px solid #b8a77f;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.nb-scroll .nb-roll.bot{bottom:0;transform-origin:bottom;border-top:6px solid #b8a77f;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+.nb-scroll .nb-brand{position:relative;font-weight:700;letter-spacing:.2em;color:#5b7cfa;opacity:1;transition:opacity .4s}
+.nb-scroll .nb-roll{transform:scaleY(1)}
+.nb-scroll.go .nb-roll{transform:scaleY(0)}
+.nb-scroll.go{opacity:0;transition:opacity .45s .85s}
+.nb-scroll.go .nb-brand{opacity:0}
+@media (prefers-reduced-motion:reduce){.nb-scroll{display:none!important}}

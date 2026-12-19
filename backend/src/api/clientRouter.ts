@@ -19,6 +19,7 @@ import { formatApiError, getRequestHost, isHttpsRequest, requireAuth, requireSer
 import { processManager } from '../processes/ServerProcessManager';
 import { executeSchedule } from '../scheduler/schedulerEngine';
 import { logActivity } from '../services/activityService';
+import { latestPaperDownload, listPaperVersions, mojangProfile } from '../services/versionService';
 import { getAssistant, notifyPower, saveAssistant, AssistantEvent } from '../services/discordAssistant';
 import { ALLOWED_LOADERS, resolvePluginFile, searchPlugins } from '../services/pluginService';
 import { playitManager, PlayitServerTarget } from '../services/playitManager';
@@ -853,6 +854,77 @@ router.put('/servers/:server/assistant', requireServerAccess('settings.rename'),
         res.json(saveAssistant(req.server!.uuid, req.body || {}));
     } catch (err) {
         res.status(422).json(formatApiError(422, 'ValidationException', (err as Error).message));
+    }
+});
+
+// =========================================================================
+// Version changer (PaperMC) + Player manager (whitelist / ops)
+// =========================================================================
+
+router.get('/servers/:server/version/list', requireServerAccess('file.read'), async (_req: Request, res: Response) => {
+    try {
+        res.json({ data: await listPaperVersions() });
+    } catch (err) {
+        res.status(502).json(formatApiError(502, 'VersionListException', (err as Error).message));
+    }
+});
+
+router.post('/servers/:server/version/change', requireServerAccess('file.create'), async (req: Request, res: Response) => {
+    try {
+        const version = String(req.body?.version || '');
+        const jar = String(req.body?.jar || 'server.jar').replace(/[^A-Za-z0-9._-]/g, '');
+        if (!/\.jar$/i.test(jar)) throw new Error('Jar name must end with .jar');
+        const url = await latestPaperDownload(version);
+        await fileManager.pullRemoteFile(req.server!.uuid, '/', url, jar);
+        processManager.invalidateDiskCache(req.server!.uuid);
+        await logActivity({ event: 'server:version.change', ip: req.ip, actorId: req.user!.id, subjectType: 'server', subjectId: req.server!.id, properties: { version, jar } });
+        res.json({ version, jar, restart_required: true });
+    } catch (err) {
+        res.status(400).json(formatApiError(400, 'VersionChangeException', (err as Error).message));
+    }
+});
+
+function readList(uuid: string, file: string): any[] {
+    try {
+        const parsed = JSON.parse(fileManager.getFileContents(uuid, file) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+router.get('/servers/:server/players', requireServerAccess('file.read'), (req: Request, res: Response) => {
+    const uuid = req.server!.uuid;
+    res.json({
+        whitelist: readList(uuid, 'whitelist.json').map((p) => ({ name: p.name, uuid: p.uuid })),
+        ops: readList(uuid, 'ops.json').map((p) => ({ name: p.name, uuid: p.uuid, level: p.level ?? 4 })),
+    });
+});
+
+router.post('/servers/:server/players/add', requireServerAccess('file.update'), async (req: Request, res: Response) => {
+    try {
+        const list = req.body?.list === 'ops' ? 'ops' : 'whitelist';
+        const prof = await mojangProfile(String(req.body?.name || '').trim());
+        const file = `${list}.json`;
+        const items = readList(req.server!.uuid, file).filter((p) => String(p.uuid).toLowerCase() !== prof.id.toLowerCase());
+        items.push(list === 'ops' ? { uuid: prof.id, name: prof.name, level: 4, bypassesPlayerLimit: false } : { uuid: prof.id, name: prof.name });
+        fileManager.writeFileContents(req.server!.uuid, file, JSON.stringify(items, null, 2));
+        res.json({ added: prof.name, list });
+    } catch (err) {
+        res.status(400).json(formatApiError(400, 'PlayerException', (err as Error).message));
+    }
+});
+
+router.post('/servers/:server/players/remove', requireServerAccess('file.update'), (req: Request, res: Response) => {
+    try {
+        const list = req.body?.list === 'ops' ? 'ops' : 'whitelist';
+        const uuid = String(req.body?.uuid || '').toLowerCase();
+        const file = `${list}.json`;
+        const items = readList(req.server!.uuid, file).filter((p) => String(p.uuid).toLowerCase() !== uuid);
+        fileManager.writeFileContents(req.server!.uuid, file, JSON.stringify(items, null, 2));
+        res.status(204).end();
+    } catch (err) {
+        res.status(400).json(formatApiError(400, 'PlayerException', (err as Error).message));
     }
 });
 

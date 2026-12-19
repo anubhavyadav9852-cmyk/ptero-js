@@ -183,3 +183,104 @@
   }
   new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});inject();
 })();
+
+/* ---------- Players + Version changer ---------- */
+(function(){
+  function serverId(){var m=location.pathname.match(/^\/server\/([^\/]+)/);return m?m[1]:null}
+  function cookie(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):''}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function api(path,method,body){
+    var o={method:method||'GET',credentials:'same-origin',headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest','X-XSRF-TOKEN':cookie('XSRF-TOKEN')}};
+    if(body){o.body=JSON.stringify(body);o.headers['Content-Type']='application/json'}
+    return fetch('/api/client/servers/'+serverId()+path,o).then(function(r){return r.status===204?{}:r.json().catch(function(){return{}}).then(function(j){
+      if(!r.ok)throw new Error((j.errors&&j.errors[0]&&j.errors[0].detail)||'Request failed ('+r.status+')');return j})})
+  }
+  function modal(title){
+    var b=document.createElement('div');b.className='nbp-back';b.hidden=true;
+    b.innerHTML='<div class="nbp-modal nbp-small" role="dialog" aria-label="'+esc(title)+'"><div class="nbp-head"><h2>'+esc(title)+'</h2><button class="nbp-x" aria-label="Close">&times;</button></div><div class="nbp-form nbm-body"></div><div class="nbp-foot"></div></div>';
+    document.body.appendChild(b);
+    b.addEventListener('click',function(e){if(e.target===b||e.target.className==='nbp-x')hide(b)});
+    return b;
+  }
+  function show(b){b.hidden=false;document.body.style.overflow='hidden'}
+  function hide(b){b.hidden=true;document.body.style.overflow=''}
+  function foot(b,t,bad){var f=b.querySelector('.nbp-foot');f.textContent=t||'';f.className='nbp-foot'+(bad?' bad':'')}
+
+  /* Players */
+  var P;
+  function openPlayers(){
+    if(!P){P=modal('Player Manager')}
+    show(P);render();
+  }
+  function render(){
+    var body=P.querySelector('.nbm-body');body.innerHTML='<div class="nbp-msg">Loading…</div>';
+    api('/players').then(function(j){
+      body.innerHTML=
+        '<label>नया player जोड़ो (Minecraft नाम)</label><div class="nbm-row"><input class="nbm-name" placeholder="Notch" maxlength="16"><select class="nbm-list"><option value="whitelist">Whitelist</option><option value="ops">Operator (OP)</option></select><button class="nbm-add">Add</button></div>'+
+        '<label>Whitelist ('+j.whitelist.length+')</label>'+list(j.whitelist,'whitelist')+
+        '<label>Operators ('+j.ops.length+')</label>'+list(j.ops,'ops');
+      body.querySelector('.nbm-add').addEventListener('click',function(){
+        var n=body.querySelector('.nbm-name').value.trim();if(!n)return;
+        this.disabled=true;
+        api('/players/add','POST',{name:n,list:body.querySelector('.nbm-list').value}).then(function(){foot(P,n+' जोड़ दिया। सर्वर restart करो।');render()})
+          .catch(function(e){foot(P,e.message,true);body.querySelector('.nbm-add').disabled=false});
+      });
+      body.querySelectorAll('.nbm-del').forEach(function(b){b.addEventListener('click',function(){
+        if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Sure?';setTimeout(function(){b.dataset.arm='';b.textContent='Remove'},3000);return}
+        api('/players/remove','POST',{list:b.dataset.l,uuid:b.dataset.u}).then(function(){render()}).catch(function(e){foot(P,e.message,true)});
+      })});
+    }).catch(function(e){body.innerHTML='<div class="nbp-msg bad">'+esc(e.message)+'</div>'});
+  }
+  function list(items,l){
+    if(!items.length)return '<div class="nbp-msg">कोई नहीं।</div>';
+    return items.map(function(p){return '<div class="nbm-item"><span>'+esc(p.name)+'</span><button class="nbm-del" data-l="'+l+'" data-u="'+esc(p.uuid)+'">Remove</button></div>'}).join('');
+  }
+
+  /* Version changer */
+  var V;
+  function openVersion(){
+    if(!V){V=modal('Version Changer')}
+    show(V);
+    var body=V.querySelector('.nbm-body');body.innerHTML='<div class="nbp-msg">Paper versions लोड हो रहे हैं…</div>';
+    api('/version/list').then(function(j){
+      var opts=j.data.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join('');
+      body.innerHTML='<label>Paper version</label><select class="nbm-ver">'+opts+'</select>'+
+        '<label>Jar फाइल का नाम (Startup में जो है वही)</label><input class="nbm-jar" value="server.jar">'+
+        '<div class="nbp-msg">Latest stable build डाउनलोड होगा और पुरानी jar बदल जाएगी। पहले Files से backup ले लेना।</div>'+
+        '<button class="nbm-go">Change version</button>';
+      body.querySelector('.nbm-go').addEventListener('click',function(){
+        var b=this;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='पक्का? फिर दबाओ';setTimeout(function(){b.dataset.arm='';b.textContent='Change version'},4000);return}
+        b.disabled=true;b.textContent='Downloading…';
+        api('/version/change','POST',{version:body.querySelector('.nbm-ver').value,jar:body.querySelector('.nbm-jar').value.trim()||'server.jar'})
+          .then(function(r){foot(V,'Paper '+r.version+' लग गया। Server restart करो।');b.textContent='Done ✓'})
+          .catch(function(e){foot(V,e.message,true);b.disabled=false;b.textContent='Change version'});
+      });
+    }).catch(function(e){body.innerHTML='<div class="nbp-msg bad">'+esc(e.message)+'</div>'});
+  }
+
+  function inject(){
+    try{
+      if(!serverId()){document.querySelectorAll('.nbm-nav').forEach(function(n){n.remove()});return}
+      if(document.querySelector('.nbm-nav'))return;
+      var a0=document.querySelector('.nba-nav');if(!a0)return;
+      [['Players',openPlayers],['Version',openVersion]].forEach(function(x){
+        var a=document.createElement('a');a.className=a0.className+' nbm-nav';a.href='#'+x[0].toLowerCase();a.textContent=x[0];
+        a.addEventListener('click',function(e){e.preventDefault();x[1]()});a0.parentNode.insertBefore(a,a0.nextSibling);a0=a;
+      });
+    }catch(e){}
+  }
+  new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});inject();
+})();
+
+/* ---------- Scroll reveal animation: login scroll-unroll, dashboard curtain ---------- */
+(function(){
+  try{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var isAuth=/\/auth\//.test(location.pathname);
+    var sc=document.createElement('div');sc.className='nb-scroll '+(isAuth?'in':'curtain');
+    sc.innerHTML='<div class="nb-roll top"></div><div class="nb-roll bot"></div><div class="nb-brand">NEBULA</div>';
+    document.documentElement.appendChild(sc);
+    setTimeout(function(){sc.classList.add('go')},isAuth?50:0);
+    setTimeout(function(){sc.remove()},1400);
+  }catch(e){}
+})();
