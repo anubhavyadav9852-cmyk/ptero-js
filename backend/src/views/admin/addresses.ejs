@@ -1,0 +1,58 @@
+<%- include('partials/header', { title: 'Server Addresses', activeNav: 'addresses', contentHeader: '<h1>Server Addresses<small>Give each server a hostname label. Only shown in the panel.</small></h1><ol class="breadcrumb"><li><a href="/admin">Admin</a></li><li class="active">Addresses</li></ol>' }) %>
+
+<div class="row">
+    <div class="col-xs-12">
+        <div class="box box-primary">
+            <div class="box-header with-border">
+                <h3 class="box-title">Servers</h3>
+            </div>
+            <div class="box-body">
+                <p class="text-muted">
+                    Hostname लिखो, जैसे <code>mc1.yourname.org</code> या <code>mc1.yourname.dpdns.io</code>। इसे पैनल में दिखाने के लिए सेव होता है।
+                    DNS का A record आपको अपनी free domain सेवा में खुद बनाना होगा, और वह VPS के IP की ओर हो।
+                </p>
+                <datalist id="tldList">
+                    <option value=".org"></option>
+                    <option value=".xyz"></option>
+                    <option value=".com"></option>
+                    <option value=".net"></option>
+                    <option value=".dpdns.io"></option>
+                    <option value=".bound"></option>
+                </datalist>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Server</th>
+                                <th>IP : Port</th>
+                                <th style="width:45%;">Hostname</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <% rows.forEach(function(r){ %>
+                            <tr>
+                                <td><%= r.server_name %></td>
+                                <td><code><%= r.ip ? r.ip + ':' + r.port : 'no allocation' %></code></td>
+                                <td>
+                                    <% if (r.allocation_id) { %>
+                                    <form method="POST" action="/admin/addresses/<%= r.allocation_id %>" class="form-inline">
+                                        <input type="text" name="hostname" class="form-control" style="min-width:220px;" value="<%= r.ip_alias || '' %>" placeholder="mc1.yourname.org" list="tldList">
+                                        <button type="submit" class="btn btn-primary">Save</button>
+                                    </form>
+                                    <% } else { %>
+                                    <span class="text-muted">Allocation नहीं है</span>
+                                    <% } %>
+                                </td>
+                                <td><% if (r.ip_alias) { %><code><%= r.ip_alias %></code><% } %></td>
+                            </tr>
+                        <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

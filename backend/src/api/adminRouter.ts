@@ -371,6 +371,32 @@ router.post('/locations', async (req: Request, res: Response) => {
 });
 
 // Single-Node Allocations
+router.get('/addresses', async (req: Request, res: Response) => {
+    const rows = await db.query<any>(
+        `SELECT s.id AS server_id, s.name AS server_name, s.uuidShort AS uuid_short,
+                a.id AS allocation_id, a.ip, a.port, a.ip_alias
+         FROM servers s
+         LEFT JOIN allocations a ON a.server_id = s.id
+         ORDER BY s.name ASC`
+    );
+    await renderAdmin(req, res, 'addresses', { rows });
+});
+
+router.post('/addresses/:allocationId', async (req: Request, res: Response) => {
+    const id = Number(req.params.allocationId);
+    const label = String(req.body?.hostname || '').trim().toLowerCase();
+    if (!Number.isInteger(id)) {
+        res.redirect('/admin/addresses');
+        return;
+    }
+    if (label && !/^(?=.{4,253}$)([a-z0-9-]{1,63}\.)+[a-z0-9-]{2,63}$/.test(label)) {
+        res.status(422).send('Invalid hostname. Use letters, numbers, hyphens and a domain ending, e.g. mc1.example.org');
+        return;
+    }
+    await db.execute('UPDATE allocations SET ip_alias = ? WHERE id = ?', [label || null, id]);
+    res.redirect('/admin/addresses');
+});
+
 router.get('/allocations', async (req: Request, res: Response) => {
     const node = await db.queryOne<any>('SELECT * FROM nodes WHERE id = 1');
     const allocations = await db.query<any>(
