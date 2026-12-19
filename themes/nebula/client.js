@@ -104,28 +104,18 @@
         api('/files/delete',{method:'POST',body:{root:b.dataset.d,files:[b.dataset.n]}}).then(function(){installed();foot('Deleted '+b.dataset.n+'. Restart the server to apply.')}).catch(function(e){foot(e.message,true)})})});
     }).catch(function(e){body().innerHTML='<div class="nbp-msg bad">'+esc(e.message)+'</div>'});
   }
-  function navAnchor(){return document.querySelector('a[href$="/files"]')||document.querySelector('a[href*="/files"]')}
   function inject(){
     try{
       var id=serverId();
-      var have=document.querySelector('.nbx-nav,.nbx-fab');
-      if(!id){document.querySelectorAll('.nbx-nav,.nbx-fab').forEach(function(n){n.remove()});return}
-      if(have)return;
-      var items=[['Plugins',function(){open()}],['Assistant',function(){window.nbOpenAssistant&&window.nbOpenAssistant()}],['Players',function(){window.nbOpenPlayers&&window.nbOpenPlayers()}],['Version',function(){window.nbOpenVersion&&window.nbOpenVersion()}]];
-      var an=navAnchor();
-      if(an&&an.parentNode){
-        var cur=an;
-        items.forEach(function(it){
-          var a=document.createElement('a');a.className=an.className.replace(/\bactive\b/,'').trim()+' nbx-nav';a.href='#'+it[0].toLowerCase();a.textContent=it[0];
-          a.addEventListener('click',function(e){e.preventDefault();it[1]()});cur.parentNode.insertBefore(a,cur.nextSibling);cur=a;
-        });
-      }else{
-        items.forEach(function(it,i){
-          var f=document.createElement('button');f.className='nbx-fab';f.textContent=it[0];
-          f.style.bottom='calc(max(16px,env(safe-area-inset-bottom)) + '+(i*56)+'px)';
-          f.addEventListener('click',it[1]);document.body.appendChild(f);
-        });
-      }
+      if(!id){var old=document.querySelector('.nbx-dock');if(old)old.remove();return}
+      if(document.querySelector('.nbx-dock'))return;
+      var items=[['Plugins','p',function(){open()}],['Assistant','a',function(){window.nbOpenAssistant&&window.nbOpenAssistant()}],['Players','m',function(){window.nbOpenPlayers&&window.nbOpenPlayers()}],['Version','v',function(){window.nbOpenVersion&&window.nbOpenVersion()}]];
+      var dock=document.createElement('div');dock.className='nbx-dock';
+      items.forEach(function(it){
+        var f=document.createElement('button');f.className='nbx-fab nbx-'+it[1];f.textContent=it[0];
+        f.addEventListener('click',it[2]);dock.appendChild(f);
+      });
+      document.body.appendChild(dock);
     }catch(e){}
   }
   new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});inject();

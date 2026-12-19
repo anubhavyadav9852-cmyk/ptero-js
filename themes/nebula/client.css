@@ -135,3 +135,14 @@ form[class*="LoginContainer"] [class*="LoginFormContainer___StyledDiv-"]{border:
 .nb-scroll.go{opacity:0;transition:opacity .45s .85s}
 .nb-scroll.go .nb-brand{opacity:0}
 @media (prefers-reduced-motion:reduce){.nb-scroll{display:none!important}}
+
+/* action dock: bottom centre, coloured pills */
+.nbx-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:900;display:flex;gap:8px;padding:8px;background:rgba(7,13,31,.82);border:1px solid var(--nb-line2);border-radius:18px;box-shadow:0 14px 40px -12px rgba(0,0,0,.8),var(--nb-glow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-width:calc(100vw - 24px)}
+.nbx-fab{padding:10px 16px;border:0;border-radius:12px;color:#fff;font:600 14px 'Outfit',system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;white-space:nowrap;transition:transform .15s,filter .2s;box-shadow:0 6px 18px -8px rgba(0,0,0,.7)}
+.nbx-fab:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.nbx-fab:active{transform:translateY(0) scale(.97)}
+.nbx-p{background:linear-gradient(135deg,#5b7cfa,#9b6bff)}
+.nbx-a{background:linear-gradient(135deg,#14b8a6,#22d3ee)}
+.nbx-m{background:linear-gradient(135deg,#f59e0b,#f97316)}
+.nbx-v{background:linear-gradient(135deg,#ec4899,#e11d48)}
+@media (max-width:520px){.nbx-dock{gap:6px;padding:6px;border-radius:14px}.nbx-fab{padding:9px 11px;font-size:13px}}
