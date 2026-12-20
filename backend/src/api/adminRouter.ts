@@ -421,7 +421,7 @@ router.post('/domains/settings', async (req: Request, res: Response) => {
         });
         setFlash(res, 'success', 'Domain settings saved.');
     } catch (err) {
-        setFlash(res, 'danger', (err as Error).message);
+        setFlash(res, 'error', (err as Error).message);
     }
     res.redirect('/admin/domains');
 });
@@ -436,7 +436,7 @@ router.post('/domains/create/:allocationId', async (req: Request, res: Response)
         await setSetting(`domains:rec:${id}`, JSON.stringify({ a: out.a, srv: out.srv }));
         setFlash(res, 'success', `${out.fqdn} बन गया। DNS फैलने में कुछ मिनट लग सकते हैं।`);
     } catch (err) {
-        setFlash(res, 'danger', (err as Error).message);
+        setFlash(res, 'error', (err as Error).message);
     }
     res.redirect('/admin/domains');
 });
@@ -451,7 +451,7 @@ router.post('/domains/delete/:allocationId', async (req: Request, res: Response)
         await db.execute('UPDATE allocations SET ip_alias = NULL WHERE id = ?', [id]);
         setFlash(res, 'success', 'Domain हटा दिया।');
     } catch (err) {
-        setFlash(res, 'danger', (err as Error).message);
+        setFlash(res, 'error', (err as Error).message);
     }
     res.redirect('/admin/domains');
 });
