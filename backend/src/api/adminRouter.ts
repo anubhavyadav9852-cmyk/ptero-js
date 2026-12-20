@@ -1,3 +1,4 @@
+import { createServerDomain, deleteRecords, getDomainConfig, recordMap, saveDomainConfig, setSetting } from '../services/cloudflareDns';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -395,6 +396,64 @@ router.post('/addresses/:allocationId', async (req: Request, res: Response) => {
     }
     await db.execute('UPDATE allocations SET ip_alias = ? WHERE id = ?', [label || null, id]);
     res.redirect('/admin/addresses');
+});
+
+router.get('/domains', async (req: Request, res: Response) => {
+    const cfg = await getDomainConfig();
+    const rows = await db.query<any>(
+        `SELECT s.id AS server_id, s.name AS server_name, a.id AS allocation_id, a.ip, a.port, a.ip_alias
+         FROM servers s LEFT JOIN allocations a ON a.server_id = s.id ORDER BY s.name ASC`
+    );
+    const recs = await recordMap();
+    await renderAdmin(req, res, 'domains', {
+        cfg: { zoneId: cfg.zoneId, baseDomain: cfg.baseDomain, publicIp: cfg.publicIp, hasToken: !!cfg.token },
+        rows: rows.map((r: any) => ({ ...r, managed: !!recs[String(r.allocation_id)] })),
+    });
+});
+
+router.post('/domains/settings', async (req: Request, res: Response) => {
+    try {
+        await saveDomainConfig({
+            token: String(req.body?.token || ''),
+            zoneId: String(req.body?.zone_id || ''),
+            baseDomain: String(req.body?.base_domain || ''),
+            publicIp: String(req.body?.public_ip || ''),
+        });
+        setFlash(res, 'success', 'Domain settings saved.');
+    } catch (err) {
+        setFlash(res, 'danger', (err as Error).message);
+    }
+    res.redirect('/admin/domains');
+});
+
+router.post('/domains/create/:allocationId', async (req: Request, res: Response) => {
+    try {
+        const id = Number(req.params.allocationId);
+        const alloc = await db.queryOne<any>('SELECT id, port FROM allocations WHERE id = ?', [id]);
+        if (!alloc) throw new Error('Allocation नहीं मिला।');
+        const out = await createServerDomain(String(req.body?.subdomain || ''), Number(alloc.port));
+        await db.execute('UPDATE allocations SET ip_alias = ? WHERE id = ?', [out.fqdn, id]);
+        await setSetting(`domains:rec:${id}`, JSON.stringify({ a: out.a, srv: out.srv }));
+        setFlash(res, 'success', `${out.fqdn} बन गया। DNS फैलने में कुछ मिनट लग सकते हैं।`);
+    } catch (err) {
+        setFlash(res, 'danger', (err as Error).message);
+    }
+    res.redirect('/admin/domains');
+});
+
+router.post('/domains/delete/:allocationId', async (req: Request, res: Response) => {
+    try {
+        const id = Number(req.params.allocationId);
+        const recs = await recordMap();
+        const r = recs[String(id)];
+        if (r) await deleteRecords([r.a, r.srv]);
+        await db.execute('DELETE FROM settings WHERE `key` = ?', [`domains:rec:${id}`]);
+        await db.execute('UPDATE allocations SET ip_alias = NULL WHERE id = ?', [id]);
+        setFlash(res, 'success', 'Domain हटा दिया।');
+    } catch (err) {
+        setFlash(res, 'danger', (err as Error).message);
+    }
+    res.redirect('/admin/domains');
 });
 
 router.get('/allocations', async (req: Request, res: Response) => {

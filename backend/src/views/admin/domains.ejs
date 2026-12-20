@@ -1,0 +1,66 @@
+<%- include('partials/header', { title: 'Server Domains', activeNav: 'domains', contentHeader: '<h1>Server Domains<small>Admin only. Create a free subdomain for a server on your own domain.</small></h1><ol class="breadcrumb"><li><a href="/admin">Admin</a></li><li class="active">Domains</li></ol>' }) %>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="box box-primary">
+            <div class="box-header with-border"><h3 class="box-title">Cloudflare setup (एक बार)</h3></div>
+            <form method="POST" action="/admin/domains/settings">
+                <div class="box-body">
+                    <p class="text-muted">आपका domain Cloudflare पर होना चाहिए। Token सिर्फ यहीं डालो, किसी chat में नहीं। Token की permission: <b>Zone → DNS → Edit</b>, सिर्फ इसी domain के लिए।</p>
+                    <div class="form-group">
+                        <label class="control-label">API Token <%= cfg.hasToken ? '(सेव है, बदलना हो तभी नया डालो)' : '' %></label>
+                        <input type="password" name="token" class="form-control" autocomplete="off" placeholder="<%= cfg.hasToken ? '••••••••' : 'Cloudflare API token' %>">
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label">Zone ID</label>
+                        <input type="text" name="zone_id" class="form-control" value="<%= cfg.zoneId %>" placeholder="32 अक्षर, Cloudflare → Overview">
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label">Base domain</label>
+                        <input type="text" name="base_domain" class="form-control" value="<%= cfg.baseDomain %>" placeholder="mmhost.org">
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label">VPS Public IP</label>
+                        <input type="text" name="public_ip" class="form-control" value="<%= cfg.publicIp %>" placeholder="x.x.x.x">
+                    </div>
+                </div>
+                <div class="box-footer"><button type="submit" class="btn btn-primary pull-right">Save</button></div>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="box box-primary">
+            <div class="box-header with-border"><h3 class="box-title">Servers</h3></div>
+            <div class="box-body table-responsive no-padding">
+                <table class="table table-hover">
+                    <thead><tr><th>Server</th><th>IP : Port</th><th>Domain</th></tr></thead>
+                    <tbody>
+                    <% rows.forEach(function(r){ %>
+                        <tr>
+                            <td><%= r.server_name %></td>
+                            <td><code><%= r.ip ? r.ip + ':' + r.port : '-' %></code></td>
+                            <td>
+                            <% if (!r.allocation_id) { %><span class="text-muted">Allocation नहीं है</span>
+                            <% } else if (r.managed) { %>
+                                <code><%= r.ip_alias %></code>
+                                <form method="POST" action="/admin/domains/delete/<%= r.allocation_id %>" style="display:inline;">
+                                    <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+                                </form>
+                            <% } else { %>
+                                <form method="POST" action="/admin/domains/create/<%= r.allocation_id %>" class="form-inline">
+                                    <input type="text" name="subdomain" class="form-control input-sm" placeholder="mc1" style="width:90px;" required>
+                                    <span>.<%= cfg.baseDomain || 'yourdomain.org' %></span>
+                                    <button type="submit" class="btn btn-xs btn-primary" <%= cfg.hasToken ? '' : 'disabled' %>>Create</button>
+                                </form>
+                            <% } %>
+                            </td>
+                        </tr>
+                    <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
