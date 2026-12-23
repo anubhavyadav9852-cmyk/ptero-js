@@ -10,6 +10,7 @@ import { ensureCsrfCookie, getCookieOptions, requireAdmin, sha256Hex } from '../
 import { processManager } from '../processes/ServerProcessManager';
 import { browserManager } from '../services/browserManager';
 import { playitManager } from '../services/playitManager';
+import { ensureNodeRecord, getCfConfig, isConfigured, saveCfConfig, slugifyLabel, upsertSrv } from '../services/cloudflareSrv';
 import { invalidateSiteSettingsCache } from './spaRouter';
 import { gravatarUrl } from './transformers';
 
@@ -379,7 +380,63 @@ router.get('/addresses', async (req: Request, res: Response) => {
          LEFT JOIN allocations a ON a.server_id = s.id
          ORDER BY s.name ASC`
     );
-    await renderAdmin(req, res, 'addresses', { rows });
+    const cf = await getCfConfig();
+    await renderAdmin(req, res, 'addresses', {
+        rows,
+        cf: { domain: cf.domain, zone: cf.zone, nodeIp: cf.nodeIp, hasToken: Boolean(cf.token), ready: isConfigured(cf) },
+    });
+});
+
+router.post('/addresses-cloudflare/settings', async (req: Request, res: Response) => {
+    const domain = String(req.body?.domain || '').trim().toLowerCase();
+    const zone = String(req.body?.zone || '').trim();
+    const nodeIp = String(req.body?.node_ip || '').trim();
+    const token = String(req.body?.token || '').trim();
+    if (!/^(?=.{4,253}$)([a-z0-9-]{1,63}\.)+[a-z0-9-]{2,63}$/.test(domain) || !/^[a-f0-9]{32}$/i.test(zone) || !/^\d{1,3}(\.\d{1,3}){3}$/.test(nodeIp)) {
+        setFlash(res, 'error', 'Domain, Zone ID (32 hex) या VPS IP सही नहीं है।');
+        res.redirect('/admin/addresses');
+        return;
+    }
+    await saveCfConfig({ domain, zone, nodeIp, token: token || undefined });
+    setFlash(res, 'success', 'Cloudflare settings saved.');
+    res.redirect('/admin/addresses');
+});
+
+router.post('/addresses-cloudflare/create', async (req: Request, res: Response) => {
+    const cfg = await getCfConfig();
+    if (!isConfigured(cfg)) {
+        setFlash(res, 'error', 'पहले Cloudflare settings भरो।');
+        res.redirect('/admin/addresses');
+        return;
+    }
+    const onlyId = Number(req.body?.server_id || 0);
+    try {
+        await ensureNodeRecord(cfg);
+        const rows = await db.query<any>(
+            `SELECT s.id, s.name, a.id AS allocation_id, a.port FROM servers s
+             JOIN allocations a ON a.server_id = s.id ${onlyId ? 'WHERE s.id = ?' : ''}`,
+            onlyId ? [onlyId] : []
+        );
+        const done: string[] = [];
+        const failed: string[] = [];
+        for (const r of rows) {
+            try {
+                const host = await upsertSrv(cfg, slugifyLabel(r.name) || `server${r.id}`, Number(r.port));
+                await db.execute('UPDATE allocations SET ip_alias = ? WHERE id = ?', [host, r.allocation_id]);
+                done.push(host);
+            } catch (e: any) {
+                failed.push(`${r.name}: ${e.message}`);
+            }
+        }
+        if (failed.length) {
+            setFlash(res, 'error', `बने: ${done.length}. फेल: ${failed.join(' | ')}`);
+        } else {
+            setFlash(res, 'success', `${done.length} address बन गए: ${done.join(', ')}`);
+        }
+    } catch (e: any) {
+        setFlash(res, 'error', `Cloudflare error: ${e.message}`);
+    }
+    res.redirect('/admin/addresses');
 });
 
 router.post('/addresses/:allocationId', async (req: Request, res: Response) => {

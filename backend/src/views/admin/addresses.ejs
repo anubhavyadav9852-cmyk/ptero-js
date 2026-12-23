@@ -2,6 +2,37 @@
 
 <div class="row">
     <div class="col-xs-12">
+        <div class="box box-success">
+            <div class="box-header with-border"><h3 class="box-title">Cloudflare auto-setup</h3></div>
+            <div class="box-body">
+                <p class="text-muted">
+                    एक बार नीचे भरो, फिर "सारे सर्वर के address बनाओ" दबाओ। हर सर्वर का <code>नाम.<%= cf.domain || 'yourdomain' %></code> अपने आप बनेगा (Cloudflare DNS पर SRV + <code>node</code> A record, DNS only)।
+                    API Token में सिर्फ "Zone → DNS → Edit" अनुमति दो। Token सिर्फ़ यहीं डालो, चैट में नहीं।
+                </p>
+                <form method="POST" action="/admin/addresses-cloudflare/settings">
+                    <input type="hidden" name="_token" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <div class="row">
+                        <div class="form-group col-sm-6"><label>Domain</label><input class="form-control" name="domain" value="<%= cf.domain %>" placeholder="lpserver.bond" required></div>
+                        <div class="form-group col-sm-6"><label>VPS Public IP</label><input class="form-control" name="node_ip" value="<%= cf.nodeIp %>" placeholder="63.179.243.215" required></div>
+                        <div class="form-group col-sm-6"><label>Zone ID</label><input class="form-control" name="zone" value="<%= cf.zone %>" placeholder="32 अक्षर का Zone ID" required></div>
+                        <div class="form-group col-sm-6"><label>API Token <%= cf.hasToken ? '(सेव है, बदलना हो तभी भरो)' : '' %></label><input class="form-control" type="password" name="token" autocomplete="off" <%= cf.hasToken ? '' : 'required' %>></div>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Save</button>
+                </form>
+                <% if (cf.ready) { %>
+                <hr>
+                <form method="POST" action="/admin/addresses-cloudflare/create">
+                    <input type="hidden" name="_token" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <button class="btn btn-success" type="submit">सारे सर्वर के address बनाओ</button>
+                </form>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xs-12">
         <div class="box box-primary">
             <div class="box-header with-border">
                 <h3 class="box-title">Servers</h3>
