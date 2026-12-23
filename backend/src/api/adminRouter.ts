@@ -103,6 +103,7 @@ router.post('/settings', async (req: Request, res: Response) => {
         'settings:java:default_path': String(req.body?.['java:default_path'] || '').trim(),
         'settings:playit:enabled': playitEnabledVal,
         'settings:app:registration': String(req.body?.['app:registration'] || '0').trim() === '1' ? '1' : '0',
+        'settings:freeserver:enabled': String(req.body?.['freeserver:enabled'] || '0').trim() === '1' ? '1' : '0',
     };
     for (const [k, v] of Object.entries(updates)) {
         const exists = await db.queryOne('SELECT id FROM settings WHERE `key` = ?', [k]);

@@ -45,6 +45,16 @@
                             </div>
                         </div>
                         <div class="form-group col-md-4">
+                            <label class="control-label">Free Server (2 GB RAM / 150% CPU / 5 GB Disk)</label>
+                            <div>
+                                <% const freeOn = String(settings['settings:freeserver:enabled'] ?? '1') !== '0'; %>
+                                <select name="freeserver:enabled" class="form-control">
+                                    <option value="1" <%= freeOn ? 'selected' : '' %>>Enabled (each user can create one free server)</option>
+                                    <option value="0" <%= !freeOn ? 'selected' : '' %>>Disabled</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
                             <label class="control-label">Default Java Runtime</label>
                             <div>
                                 <select name="java:default_path" class="form-control">
